@@ -1,0 +1,6 @@
+classes/
+compile.args
+*.errors.txt
+out/
+*.zip
+.idea/
