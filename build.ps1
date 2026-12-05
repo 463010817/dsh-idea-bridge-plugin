@@ -51,9 +51,13 @@ if ($LASTEXITCODE -ne 0) { throw "javac failed with exit $LASTEXITCODE" }
 New-Item -ItemType Directory -Force (Join-Path $classes "META-INF") | Out-Null
 Copy-Item (Join-Path $here "META-INF\plugin.xml") (Join-Path $classes "META-INF\plugin.xml") -Force
 Copy-Item (Join-Path $here "icons") $classes -Recurse -Force
-$zip = Join-Path $out "dsh-idea-bridge.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $classes "*") -DestinationPath $zip -CompressionLevel Optimal
+
+# Use the JDK jar tool, not Compress-Archive: .NET writes backslash entry names,
+# which makes IntelliJ's jar filesystem miss META-INF/plugin.xml (plugin vanishes).
+$jarTool = "C:\Program Files\Java\jdk-17\bin\jar.exe"
+if (-not (Test-Path $jarTool)) { throw "jar.exe not found at $jarTool; install JDK 17 or edit this path" }
 $jar = Join-Path $out "dsh-idea-bridge.jar"
-Move-Item $zip $jar -Force
+if (Test-Path $jar) { Remove-Item $jar -Force }
+& $jarTool --create --file $jar -C $classes .
+if ($LASTEXITCODE -ne 0) { throw "jar tool failed with exit $LASTEXITCODE" }
 Write-Host "built $jar"
