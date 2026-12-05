@@ -6,12 +6,12 @@ MCP 给不了的能力（打开文件到行）。
 ## 与 DSH 侧插件的关系
 
 本仓库只包含 **IDEA 侧**的 Java 插件；DSH 侧（Node 插件、Host、面板页面）在同目录的
-`dsh-ide-bridge-local` 仓库：
+`dsh-ide-bridge-host` 仓库：
 
 ```
 dsh-idea-bridge/
 ├─ dsh-idea-bridge-plugin/   ← 本仓库（IDEA 侧：JCEF 外壳 + MCP relay + 打开文件）
-└─ dsh-ide-bridge-local/     ← DSH 侧（dsh-plugin/…，面板与 Host）
+└─ dsh-ide-bridge-host/     ← DSH 侧（dsh-plugin/…，面板与 Host）
 ```
 
 两边通过 `%LOCALAPPDATA%\dsh-ide-bridge\` 下的文件通信：
