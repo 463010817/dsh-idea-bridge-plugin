@@ -13,7 +13,7 @@ MCP 给不了的能力（打开文件到行）。
 ## 与 DSH 侧插件的关系
 
 本仓库只包含 **IDEA 侧**的 Java 插件；DSH 侧（Node 插件、Host、面板页面）在同目录的
-`dsh-ide-bridge-host` 仓库：
+[`dsh-ide-bridge-host`](https://github.com/463010817/dsh-ide-bridge-host) 仓库：
 
 ```
 dsh-idea-bridge/
