@@ -1,5 +1,12 @@
 # dsh-idea-bridge-plugin
 
+> **English** — The **IntelliJ IDEA side** of the DeepSeek Harness bridge. Docks the DSH web panel
+> into a JCEF tool window, relays the IDE's MCP tools to DSH, and opens file references at an exact
+> line through a small local HTTP endpoint (`OpenFileDescriptor(...).navigate(true)`).
+> Rebuilt from the published 1.0.8 binary with Fernflower; upstream:
+> [Chocomintopia/dsh-jetbrains-plugin](https://github.com/Chocomintopia/dsh-jetbrains-plugin) (MIT).
+> Install: copy `releases/dsh-idea-bridge.jar` into `plugins\dsh-ide-bridge\lib\` and restart the IDE.
+
 DeepSeek Harness 的 **IDEA 侧**插件：把 DSH Web 面板嵌进 IDE 工具窗口，并补齐面板需要而
 MCP 给不了的能力（打开文件到行）。
 
