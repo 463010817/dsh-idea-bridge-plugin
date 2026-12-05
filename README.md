@@ -76,6 +76,10 @@ powershell -File build.ps1
 
 ## 安装
 
+> 路径里的 `IntelliJIdea2026.3` 是**本机 IDE 的配置目录名**，请按自己的版本调整，例如
+> `IntelliJIdea2026.4`、`IntelliJIdea2025.3`。不确定时到 `%APPDATA%\JetBrains\` 下找那个
+> 带版本号、且包含 `plugins\` 的目录。
+
 **方式 A：替换现有 jar（推荐，保留插件配置）**
 
 ```powershell
@@ -86,6 +90,8 @@ Copy-Item "releases\dsh-idea-bridge.jar" "$lib\dsh-ide-bridge-idea-1.0.8.jar" -F
 
 **方式 B：从磁盘安装** → `Settings | Plugins | ⚙ | Install Plugin from Disk`，选
 `releases/dsh-idea-bridge.jar`（同插件 id `dsh.web.bridge`，会覆盖旧版）。
+
+替换或安装前请**先完全退出 IDE**：IDE 运行时 jar 被 JVM 映射，Windows 不允许覆盖。
 
 装完重启 IDE。验证：
 
