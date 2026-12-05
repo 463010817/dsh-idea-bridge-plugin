@@ -60,13 +60,13 @@ public final class DshWebToolWindowFactory implements ToolWindowFactory {
    public void createToolWindowContent(@NotNull Project var1, @NotNull ToolWindow var2) {
       Controller var3 = new Controller(var1);
       Disposer.register(var1, var3);
-      Content var4 = ContentFactory.getInstance().createContent(var3.component(), "DeepSeek Harness", false);
+      Content var4 = ContentFactory.getInstance().createContent(var3.component(), "面板", false);
       var2.getContentManager().addContent(var4);
       JBCefBrowser var5 = new JBCefBrowser("https://chat.deepseek.com/");
       CHAT_BROWSERS.put(var1, var5);
       Disposer.register(var1, var5);
       Disposer.register(var1, () -> CHAT_BROWSERS.remove(var1));
-      Content var6 = ContentFactory.getInstance().createContent(var5.getComponent(), "DeepSeek Chat", false);
+      Content var6 = ContentFactory.getInstance().createContent(var5.getComponent(), "对话", false);
       var6.setCloseable(false);
       var2.getContentManager().addContent(var6);
       var2.setContentUiType(ToolWindowContentUiType.COMBO, () -> {

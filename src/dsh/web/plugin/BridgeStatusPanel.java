@@ -2,24 +2,31 @@ package dsh.web.plugin;
 
 import com.intellij.icons.AllIcons.General;
 import com.intellij.icons.AllIcons.Process;
+import com.intellij.ide.BrowserUtil;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
+import com.intellij.ui.components.labels.LinkLabel;
 import com.intellij.util.ui.JBUI;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.RenderingHints;
 import java.awt.event.ActionListener;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,14 +44,25 @@ public final class BridgeStatusPanel {
     private final JBLabel headline = new JBLabel();
     private final JBLabel detail = new JBLabel();
     private final JButton action = new PrimaryButton("重试");
+    private final Icon[] spinFrames = {Process.Step_1, Process.Step_2, Process.Step_3, Process.Step_4};
+    private int spinFrame = 0;
+    private final Timer spinTimer = new Timer(120, event -> {
+        this.spinFrame = (this.spinFrame + 1) % this.spinFrames.length;
+        this.iconLabel.setIcon(this.spinFrames[this.spinFrame]);
+    });
+    private final LinkLabel<Object> openBridge = new LinkLabel<>("查看交接文件", null,
+        (link, data) -> browse(dataDir().resolve("bridge.json")));
+    private final LinkLabel<Object> openLog = new LinkLabel<>("打开日志", null,
+        (link, data) -> browse(dataDir().resolve("dsh-mcp.log")));
 
     public BridgeStatusPanel() {
         this.root.setOpaque(false);
         this.card.setOpaque(false);
         this.card.setLayout(new BoxLayout(this.card, BoxLayout.Y_AXIS));
         this.card.setBorder(JBUI.Borders.empty(28, 36));
-        this.card.setPreferredSize(new Dimension(JBUI.scale(380), JBUI.scale(212)));
+        this.card.setPreferredSize(new Dimension(JBUI.scale(380), JBUI.scale(240)));
 
+        this.spinTimer.setRepeats(true);
         this.iconLabel.setAlignmentX(0.5F);
         this.iconLabel.setHorizontalAlignment(JBLabel.CENTER);
         this.headline.setAlignmentX(0.5F);
@@ -55,6 +73,11 @@ public final class BridgeStatusPanel {
         this.detail.setForeground(JBColor.GRAY);
         this.detail.setFont(JBUI.Fonts.label().deriveFont(JBUI.scale(12.5f)));
 
+        JPanel links = new JPanel(new FlowLayout(FlowLayout.CENTER, JBUI.scale(18), 0));
+        links.setOpaque(false);
+        links.add(this.openBridge);
+        links.add(this.openLog);
+
         this.card.add(this.iconLabel);
         this.card.add(Box.createVerticalStrut(JBUI.scale(12)));
         this.card.add(this.headline);
@@ -62,6 +85,8 @@ public final class BridgeStatusPanel {
         this.card.add(this.detail);
         this.card.add(Box.createVerticalStrut(JBUI.scale(20)));
         this.card.add(this.action);
+        this.card.add(Box.createVerticalStrut(JBUI.scale(14)));
+        this.card.add(links);
         this.root.add(this.card);
     }
 
@@ -82,13 +107,16 @@ public final class BridgeStatusPanel {
     }
 
     public void showBusy() {
-        this.iconLabel.setIcon(Process.Step_1);
+        this.spinFrame = 0;
+        this.iconLabel.setIcon(this.spinFrames[0]);
+        this.spinTimer.restart();
         this.headline.setText("正在连接 DeepSeek Harness…");
         this.detail.setText("读取桌面版交接文件");
         this.action.setEnabled(false);
     }
 
     public void show(BridgeConfig.@NotNull Result result) {
+        this.spinTimer.stop();
         switch (result.health) {
             case MISSING:
                 this.iconLabel.setIcon(General.Information);
@@ -125,6 +153,22 @@ public final class BridgeStatusPanel {
 
     public void setIcon(@Nullable Icon icon) {
         this.iconLabel.setIcon(icon);
+    }
+
+    /** Opens a hand-off file (or its folder when the file does not exist yet). */
+    private static void browse(Path path) {
+        Path target = Files.exists(path) ? path : path.getParent();
+        if (target != null) {
+            BrowserUtil.browse(target.toUri().toString());
+        }
+    }
+
+    private static Path dataDir() {
+        String base = System.getenv("LOCALAPPDATA");
+        if (base == null || base.isEmpty()) {
+            base = Paths.get(System.getProperty("user.home"), "AppData", "Local").toString();
+        }
+        return Paths.get(base, "dsh-ide-bridge");
     }
 
     /** Rounded card that follows the IDE theme instead of a flat rectangle. */
